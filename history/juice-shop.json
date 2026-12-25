@@ -1,0 +1,24 @@
+[
+  {
+    "build": "10",
+    "time": "2026-12-25 17:24",
+    "commit": "f9d5203",
+    "branch": "main",
+    "counts": {
+      "info": 5,
+      "low": 29,
+      "medium": 124,
+      "high": 166,
+      "critical": 21
+    },
+    "total": 345,
+    "risk": 2126.9,
+    "gate": false,
+    "timings": {
+      "gitleaks": 6,
+      "semgrep": 24,
+      "trivy": 12,
+      "zap": 70
+    }
+  }
+]
