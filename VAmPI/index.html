@@ -1,0 +1,396 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Báo cáo Bảo mật — VAmPI</title><style>
+:root {
+  --bg: #f8fafc;
+  --fg: #0f172a;
+  --mut: #64748b;
+  --line: #e2e8f0;
+  --card: #ffffff;
+  --card-alt: #f1f5f9;
+  --accent: #2563eb;
+  --accent-soft: rgba(37, 99, 235, 0.10);
+  --pass: #16a34a;
+  --pass-soft: rgba(22, 163, 74, 0.12);
+  --fail: #dc2626;
+  --fail-soft: rgba(220, 38, 38, 0.10);
+  --warn: #d97706;
+  --warn-soft: rgba(217, 119, 6, 0.12);
+  --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0b1120;
+    --fg: #f1f5f9;
+    --mut: #94a3b8;
+    --line: #1e293b;
+    --card: #111827;
+    --card-alt: #1e293b;
+    --accent: #60a5fa;
+    --accent-soft: rgba(96, 165, 250, 0.14);
+    --pass: #22c55e;
+    --pass-soft: rgba(34, 197, 94, 0.14);
+    --fail: #ef4444;
+    --fail-soft: rgba(239, 68, 68, 0.14);
+    --warn: #f59e0b;
+    --warn-soft: rgba(245, 158, 11, 0.14);
+    --shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0b1120;
+  --fg: #f1f5f9;
+  --mut: #94a3b8;
+  --line: #1e293b;
+  --card: #111827;
+  --card-alt: #1e293b;
+  --accent: #60a5fa;
+  --accent-soft: rgba(96, 165, 250, 0.14);
+  --pass: #22c55e;
+  --pass-soft: rgba(34, 197, 94, 0.14);
+  --fail: #ef4444;
+  --fail-soft: rgba(239, 68, 68, 0.14);
+  --warn: #f59e0b;
+  --warn-soft: rgba(245, 158, 11, 0.14);
+  --shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+}
+*, *::before, *::after { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 24px 16px 48px;
+  font: 14px/1.55 "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+  background: var(--bg);
+  color: var(--fg);
+}
+.container { max-width: 1220px; margin: 0 auto; }
+.topbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+.title-wrap h1 {
+  margin: 0 0 6px;
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  color: var(--mut);
+  font-size: 13px;
+}
+.meta code {
+  background: var(--card-alt);
+  padding: 2px 6px;
+  border-radius: 6px;
+  color: var(--fg);
+}
+.actions { display: flex; gap: 8px; align-items: center; }
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--fg);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  text-decoration: none;
+  box-shadow: var(--shadow);
+}
+.btn:hover { border-color: var(--accent); color: var(--accent); }
+.gate-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: #fff;
+}
+.gate-pill.pass { background: var(--pass); }
+.gate-pill.fail { background: var(--fail); }
+
+.banner {
+  border-radius: 12px;
+  padding: 14px 18px;
+  margin-bottom: 20px;
+  border: 1px solid var(--line);
+}
+.banner.pass { background: var(--pass-soft); border-color: rgba(22, 163, 74, 0.28); }
+.banner.fail { background: var(--fail-soft); border-color: rgba(220, 38, 38, 0.28); }
+.banner.warn { background: var(--warn-soft); border-color: rgba(217, 119, 6, 0.30); }
+.banner-title { font-weight: 700; margin-bottom: 4px; }
+.banner ul { margin: 6px 0 0 18px; padding: 0; }
+.banner li { margin: 2px 0; }
+
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
+  margin-bottom: 20px;
+}
+.kpi {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 14px 16px;
+  box-shadow: var(--shadow);
+  position: relative;
+  overflow: hidden;
+}
+.kpi::before {
+  content: "";
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  background: var(--kpi-color, var(--accent));
+}
+.kpi-label { font-size: 12px; font-weight: 600; color: var(--mut); text-transform: uppercase; letter-spacing: 0.04em; }
+.kpi-val { font-size: 28px; font-weight: 700; margin-top: 4px; line-height: 1.15; }
+.kpi-sub { font-size: 12px; color: var(--mut); margin-top: 4px; }
+
+.grid-2 {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+  gap: 16px;
+  margin-bottom: 16px;
+}
+@media (max-width: 900px) {
+  .grid-2 { grid-template-columns: 1fr; }
+}
+.panel {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 18px 20px;
+  box-shadow: var(--shadow);
+  margin-bottom: 16px;
+}
+.panel-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.panel h2 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+}
+.panel-sub { font-size: 12px; color: var(--mut); }
+
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th, td {
+  text-align: left;
+  padding: 10px 10px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+th {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--mut);
+  font-weight: 700;
+  background: var(--card-alt);
+  white-space: nowrap;
+}
+tbody tr:hover { background: var(--card-alt); }
+tbody tr.suppressed-row { opacity: 0.65; }
+
+.sev {
+  display: inline-block;
+  color: #fff;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  background: var(--card-alt);
+  color: var(--fg);
+  border: 1px solid var(--line);
+}
+.badge.ok { background: var(--pass-soft); color: var(--pass); border-color: transparent; }
+.badge.warn { background: var(--warn-soft); color: var(--warn); border-color: transparent; }
+.badge.err { background: var(--fail-soft); color: var(--fail); border-color: transparent; }
+.badge.multi { background: var(--accent-soft); color: var(--accent); border-color: transparent; }
+
+.loc-code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12px;
+  background: var(--card-alt);
+  padding: 2px 6px;
+  border-radius: 5px;
+  word-break: break-word;
+}
+.fp-btn {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11px;
+  background: var(--card-alt);
+  color: var(--mut);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 3px 7px;
+  cursor: pointer;
+}
+.fp-btn:hover { border-color: var(--accent); color: var(--accent); }
+.desc-sub { color: var(--mut); font-size: 12px; margin-top: 3px; }
+.rem-note { color: var(--pass); font-size: 12px; margin-top: 4px; }
+.sup-note { color: var(--warn); font-size: 12px; margin-top: 3px; font-style: italic; }
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 12px;
+}
+.input, .select {
+  padding: 7px 11px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--fg);
+  font: inherit;
+  font-size: 13px;
+}
+.input { flex: 1 1 220px; min-width: 180px; }
+.chip-group { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip {
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--mut);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.chip.active {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+.toggle-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--mut);
+  cursor: pointer;
+}
+
+.bars { display: flex; flex-direction: column; gap: 10px; }
+.bar-head { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 4px; }
+.bar-track { height: 8px; background: var(--card-alt); border-radius: 999px; overflow: hidden; }
+.bar-fill { height: 100%; background: var(--accent); border-radius: 999px; }
+
+.gt-hit { color: var(--pass); font-weight: 700; text-align: center; }
+.gt-miss { color: var(--mut); text-align: center; }
+.empty-state { padding: 20px; text-align: center; color: var(--mut); font-size: 13px; }
+svg { width: 100%; height: auto; display: block; }
+.footer { text-align: center; color: var(--mut); font-size: 12px; margin-top: 24px; }
+</style></head><body><div class="container"><header class="topbar"><div class="title-wrap"><h1>Security Dashboard — VAmPI <span class="gate-pill fail">FAILED</span></h1><div class="meta"><span>Build <b>#4</b></span><span>Nhánh <code>main@f9d5203</code></span><span>Cập nhật: 2026-12-25 16:53 UTC</span></div></div><div class="actions"><a class="btn" href="https://github.com/phanmanh1060-dev/DATN-2026/actions/runs/51817235621" target="_blank" rel="noopener">Xem CI Run ↗</a><button type="button" class="btn" id="themeToggle">🌓 Giao diện</button></div></header><div class="banner fail"><div class="banner-title">🚫 Quality Gate KHÔNG ĐẠT (FAILED)</div><ul><li>1 lỗi mức critical (ngưỡng cho phép: 0)</li><li>13 lỗi mức high (ngưỡng cho phép: 0)</li><li>2 lỗi thuộc nhóm bị chặn tuyệt đối: secret</li></ul></div><section class="kpi-grid"><div class="kpi" style="--kpi-color:#2563eb"><div class="kpi-label">Điểm rủi ro</div><div class="kpi-val" style="color:#2563eb">163.0</div><div class="kpi-sub">27 lỗi đang kích hoạt</div></div><div class="kpi" style="--kpi-color:#dc2626"><div class="kpi-label">Critical</div><div class="kpi-val" style="color:#dc2626">1</div><div class="kpi-sub">Mức nghiêm trọng tối đa</div></div><div class="kpi" style="--kpi-color:#ea580c"><div class="kpi-label">High</div><div class="kpi-val" style="color:#ea580c">13</div><div class="kpi-sub">Cần ưu tiên xử lý ngay</div></div><div class="kpi" style="--kpi-color:#d97706"><div class="kpi-label">Medium</div><div class="kpi-val" style="color:#d97706">10</div><div class="kpi-sub">Cần lên kế hoạch vá</div></div><div class="kpi" style="--kpi-color:#0284c7"><div class="kpi-label">Low / Info</div><div class="kpi-val" style="color:#0284c7">3</div><div class="kpi-sub">3 Low · 0 Info</div></div><div class="kpi" style="--kpi-color:#7c3aed"><div class="kpi-label">Đa công cụ</div><div class="kpi-val" style="color:#7c3aed">0</div><div class="kpi-sub">27 thô → 27 sau gộp (0%)</div></div></section><section class="grid-2"><div class="panel"><div class="panel-head"><h2>Xu hướng lỗi theo build</h2><span class="panel-sub">Tối đa 20 lần chạy gần nhất</span></div><svg viewBox="0 0 680 220" role="img" aria-label="Xu hướng lỗ hổng theo build"><defs><linearGradient id="gradTotal" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#0284c7" stop-opacity="0.20"/><stop offset="100%" stop-color="#0284c7" stop-opacity="0.0"/></linearGradient><linearGradient id="gradCrit" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#dc2626" stop-opacity="0.22"/><stop offset="100%" stop-color="#dc2626" stop-opacity="0.0"/></linearGradient></defs><line x1="42" y1="188.0" x2="660" y2="188.0" stroke="currentColor" stroke-dasharray="3,4" opacity="0.16"/><text x="34" y="192.0" font-size="11" text-anchor="end" fill="currentColor" opacity="0.55">0</text><line x1="42" y1="148.0" x2="660" y2="148.0" stroke="currentColor" stroke-dasharray="3,4" opacity="0.16"/><text x="34" y="152.0" font-size="11" text-anchor="end" fill="currentColor" opacity="0.55">7</text><line x1="42" y1="108.0" x2="660" y2="108.0" stroke="currentColor" stroke-dasharray="3,4" opacity="0.16"/><text x="34" y="112.0" font-size="11" text-anchor="end" fill="currentColor" opacity="0.55">14</text><line x1="42" y1="68.0" x2="660" y2="68.0" stroke="currentColor" stroke-dasharray="3,4" opacity="0.16"/><text x="34" y="72.0" font-size="11" text-anchor="end" fill="currentColor" opacity="0.55">20</text><line x1="42" y1="28.0" x2="660" y2="28.0" stroke="currentColor" stroke-dasharray="3,4" opacity="0.16"/><text x="34" y="32.0" font-size="11" text-anchor="end" fill="currentColor" opacity="0.55">27</text><circle cx="42.0" cy="28.0" r="4.5" fill="#0284c7" stroke="var(--card)" stroke-width="2"><title>Build #4 (f9d5203): Tổng số lỗi = 27</title></circle><circle cx="42.0" cy="105.0" r="4.5" fill="#dc2626" stroke="var(--card)" stroke-width="2"><title>Build #4 (f9d5203): Critical + High = 14</title></circle><text x="42.0" y="212" font-size="11" text-anchor="middle" fill="currentColor" opacity="0.65">#4</text><circle cx="48" cy="12" r="4" fill="#dc2626"/><text x="57" y="16" font-size="12" font-weight="600" fill="currentColor">Critical + High</text><circle cx="174" cy="12" r="4" fill="#0284c7"/><text x="183" y="16" font-size="12" font-weight="600" fill="currentColor">Tổng số lỗi</text><text x="660" y="16" font-size="11" text-anchor="end" fill="currentColor" opacity="0.6">Đỉnh = 27 lỗi</text></svg></div><div class="panel"><div class="panel-head"><h2>Phân bố theo nhóm lỗi</h2><span class="panel-sub">Các lỗi đang kích hoạt</span></div><div class="bars"><div class="bar-row"><div class="bar-head"><span>vulnerable-dependency</span><b>15</b></div><div class="bar-track"><div class="bar-fill" style="width:100%"></div></div></div><div class="bar-row"><div class="bar-head"><span>other</span><b>7</b></div><div class="bar-track"><div class="bar-fill" style="width:47%"></div></div></div><div class="bar-row"><div class="bar-head"><span>container-misconfig</span><b>3</b></div><div class="bar-track"><div class="bar-fill" style="width:20%"></div></div></div><div class="bar-row"><div class="bar-head"><span>secret</span><b>2</b></div><div class="bar-track"><div class="bar-fill" style="width:13%"></div></div></div></div></div></section><section class="panel"><div class="panel-head"><h2>Trạng thái công cụ quét</h2><span class="panel-sub">Cơ chế fail-closed khi thiếu báo cáo bắt buộc</span></div><div class="scroll"><table><thead><tr><th>Công cụ</th><th>Trạng thái</th><th>Số phát hiện</th><th>Thời gian (giây)</th></tr></thead><tbody><tr><td><b>gitleaks</b></td><td><span class="badge ok">Hoạt động</span></td><td>1</td><td>6</td></tr><tr><td><b>semgrep</b></td><td><span class="badge ok">Hoạt động</span></td><td>8</td><td>5</td></tr><tr><td><b>trivy</b></td><td><span class="badge ok">Hoạt động</span></td><td>18</td><td>18</td></tr><tr><td><b>zap</b></td><td><span class="badge warn">Thiếu báo cáo</span></td><td>0</td><td>52</td></tr></tbody></table></div></section><section class="panel"><div class="panel-head"><h2>Chi tiết phát hiện lỗ hổng</h2><span class="panel-sub" id="visibleCount"></span></div><div class="toolbar"><input type="search" id="findingSearch" class="input" placeholder="Tìm theo mô tả, vị trí, OWASP, fingerprint..."><select id="toolFilter" class="select" aria-label="Lọc theo công cụ"><option value="all">Tất cả công cụ</option><option value="gitleaks">gitleaks</option><option value="semgrep">semgrep</option><option value="trivy">trivy</option><option value="zap">zap</option></select><div class="chip-group"><button type="button" class="chip active" data-sev="all">Tất cả</button><button type="button" class="chip" data-sev="critical">Critical</button><button type="button" class="chip" data-sev="high">High</button><button type="button" class="chip" data-sev="medium">Medium</button><button type="button" class="chip" data-sev="low">Low</button></div><label class="toggle-label"><input type="checkbox" id="showSuppressed" checked> Hiện baseline</label></div><div class="scroll"><table><thead><tr><th>Điểm</th><th>Mức độ</th><th>Nhóm</th><th>Vị trí</th><th>Mô tả &amp; Khuyến nghị</th><th>Công cụ</th><th>CWE / OWASP</th><th>Fingerprint</th></tr></thead><tbody id="findingsBody"><tr data-sev="critical" data-tools="trivy" data-suppressed="0"><td><b>9.5</b></td><td><span class="sev" style="background:#dc2626">Critical</span></td><td><span class="badge">vulnerable-dependency</span></td><td><code class="loc-code">requirements.txt</code></td><td><div><b>PyJWT 2.6.0: pyjwt: PyJWT: Authentication bypass via improper public key validation</b></div><div class="desc-sub">PyJWT is a Python implementation of JSON Web Token standards. Prior to 2.14.0, is_pem_format in jwt/utils.py is affected because is_pem_format does not recognize every PEM represen</div><div class="rem-note">💡 <b>Khắc phục:</b> Nâng cấp thư viện phụ thuộc lên phiên bản đã vá CVE (FixedVersion) và kiểm tra lại với Trivy/SBOM.</div></td><td>trivy</td><td><span class="panel-sub">A06:2021 Vulnerable and Outdated Components</span></td><td><button type="button" class="fp-btn" data-fp="227e220bc91207eb" title="Bấm để sao chép fingerprint">227e220bc91207eb</button></td></tr><tr data-sev="high" data-tools="gitleaks" data-suppressed="0"><td><b>7.5</b></td><td><span class="sev" style="background:#ea580c">High</span></td><td><span class="badge">secret</span></td><td><code class="loc-code">openapi_specs/openapi3.yml:193</code></td><td><div><b>Uncovered a JSON Web Token, which may lead to unauthorized access to web applications and sensitive user data.</b></div><div class="desc-sub">Phat hien secret (gia tri da duoc an).</div><div class="rem-note">💡 <b>Khắc phục:</b> Thu hồi secret đã lộ, đưa ra khỏi mã nguồn và nạp qua biến môi trường hoặc Secret Manager.</div></td><td>gitleaks</td><td><span class="badge">CWE-798</span> <span class="panel-sub">A02:2021 Cryptographic Failures</span></td><td><button type="button" class="fp-btn" data-fp="65e0a94587541c5f" title="Bấm để sao chép fingerprint">65e0a94587541c5f</button></td></tr><tr data-sev="high" data-tools="semgrep" data-suppressed="0"><td><b>7.5</b></td><td><span class="sev" style="background:#ea580c">High</span></td><td><span class="badge">other</span></td><td><code class="loc-code">Dockerfile:16</code></td><td><div><b>By not specifying a USER, a program in the container may run as &#x27;root&#x27;</b></div><div class="desc-sub">By not specifying a USER, a program in the container may run as &#x27;root&#x27;. This is a security hazard. If an attacker can control a process running as root, they may have control over </div><div class="rem-note">💡 <b>Khắc phục:</b> Xem chi tiết mô tả kỹ thuật của công cụ quét để đánh giá rủi ro và áp dụng bản vá phù hợp.</div></td><td>semgrep</td><td><span class="badge">CWE-269</span> <span class="panel-sub">Chưa phân loại</span></td><td><button type="button" class="fp-btn" data-fp="0b6ec574ae383c28" title="Bấm để sao chép fingerprint">0b6ec574ae383c28</button></td></tr><tr data-sev="high" data-tools="semgrep" data-suppressed="0"><td><b>7.5</b></td><td><span class="sev" style="background:#ea580c">High</span></td><td><span class="badge">other</span></td><td><code class="loc-code">Dockerfile:17</code></td><td><div><b>By not specifying a USER, a program in the container may run as &#x27;root&#x27;</b></div><div class="desc-sub">By not specifying a USER, a program in the container may run as &#x27;root&#x27;. This is a security hazard. If an attacker can control a process running as root, they may have control over </div><div class="rem-note">💡 <b>Khắc phục:</b> Xem chi tiết mô tả kỹ thuật của công cụ quét để đánh giá rủi ro và áp dụng bản vá phù hợp.</div></td><td>semgrep</td><td><span class="badge">CWE-250</span> <span class="panel-sub">Chưa phân loại</span></td><td><button type="button" class="fp-btn" data-fp="5dcf6f811cc86336" title="Bấm để sao chép fingerprint">5dcf6f811cc86336</button></td></tr><tr data-sev="high" data-tools="semgrep" data-suppressed="0"><td><b>7.5</b></td><td><span class="sev" style="background:#ea580c">High</span></td><td><span class="badge">secret</span></td><td><code class="loc-code">config.py:13</code></td><td><div><b>Hardcoded variable `SECRET_KEY` detected</b></div><div class="desc-sub">Hardcoded variable `SECRET_KEY` detected. Use environment variables or config files instead</div><div class="rem-note">💡 <b>Khắc phục:</b> Thu hồi secret đã lộ, đưa ra khỏi mã nguồn và nạp qua biến môi trường hoặc Secret Manager.</div></td><td>semgrep</td><td><span class="badge">CWE-489</span> <span class="panel-sub">A02:2021 Cryptographic Failures</span></td><td><button type="button" class="fp-btn" data-fp="8deaae99fe2d1af8" title="Bấm để sao chép fingerprint">8deaae99fe2d1af8</button></td></tr><tr data-sev="high" data-tools="semgrep" data-suppressed="0"><td><b>7.5</b></td><td><span class="sev" style="background:#ea580c">High</span></td><td><span class="badge">other</span></td><td><code class="loc-code">openapi_specs/openapi3.yml:193</code></td><td><div><b>JWT token detected</b></div><div class="desc-sub">JWT token detected</div><div class="rem-note">💡 <b>Khắc phục:</b> Xem chi tiết mô tả kỹ thuật của công cụ quét để đánh giá rủi ro và áp dụng bản vá phù hợp.</div></td><td>semgrep</td><td><span class="badge">CWE-321</span> <span class="panel-sub">Chưa phân loại</span></td><td><button type="button" class="fp-btn" data-fp="5e595f936f88e50c" title="Bấm để sao chép fingerprint">5e595f936f88e50c</button></td></tr><tr data-sev="high" data-tools="trivy" data-suppressed="0"><td><b>7.5</b></td><td><span class="sev" style="background:#ea580c">High</span></td><td><span class="badge">vulnerable-dependency</span></td><td><code class="loc-code">requirements.txt</code></td><td><div><b>PyJWT 2.6.0: pyjwt: pyjwt: Verification key substitution via unvalidated JWKS redirects</b></div><div class="desc-sub">PyJWT is a Python implementation of JSON Web Token standards. Prior to 2.14.0, PyJWT PyJWKClient is affected because redirect destinations are not revalidated against the JWKS trus</div><div class="rem-note">💡 <b>Khắc phục:</b> Nâng cấp thư viện phụ thuộc lên phiên bản đã vá CVE (FixedVersion) và kiểm tra lại với Trivy/SBOM.</div></td><td>trivy</td><td><span class="panel-sub">A06:2021 Vulnerable and Outdated Components</span></td><td><button type="button" class="fp-btn" data-fp="80b56a146deef0b1" title="Bấm để sao chép fingerprint">80b56a146deef0b1</button></td></tr><tr data-sev="high" data-tools="trivy" data-suppressed="0"><td><b>7.5</b></td><td><span class="sev" style="background:#ea580c">High</span></td><td><span class="badge">vulnerable-dependency</span></td><td><code class="loc-code">requirements.txt</code></td><td><div><b>PyJWT 2.6.0: pyjwt: PyJWT: Authentication bypass via acceptance of DER public keys as HMAC secrets</b></div><div class="desc-sub">PyJWT is a Python implementation of JSON Web Token standards. From 2.4.0 until 2.14.0, PyJWT HMACAlgorithm.prepare_key is affected because asymmetric-key guard relies on textual ma</div><div class="rem-note">💡 <b>Khắc phục:</b> Nâng cấp thư viện phụ thuộc lên phiên bản đã vá CVE (FixedVersion) và kiểm tra lại với Trivy/SBOM.</div></td><td>trivy</td><td><span class="panel-sub">A06:2021 Vulnerable and Outdated Components</span></td><td><button type="button" class="fp-btn" data-fp="3983bd81353471dd" title="Bấm để sao chép fingerprint">3983bd81353471dd</button></td></tr><tr data-sev="high" data-tools="trivy" data-suppressed="0"><td><b>7.5</b></td><td><span class="sev" style="background:#ea580c">High</span></td><td><span class="badge">vulnerable-dependency</span></td><td><code class="loc-code">requirements.txt</code></td><td><div><b>PyJWT 2.6.0: pyjwt: PyJWT accepts unknown `crit` header extensions (RFC 7515 §4.1.11 MUST violation)</b></div><div class="desc-sub">PyJWT is a JSON Web Token implementation in Python. Prior to 2.12.0, PyJWT does not validate the crit (Critical) Header Parameter defined in RFC 7515 §4.1.11. When a JWS token cont</div><div class="rem-note">💡 <b>Khắc phục:</b> Nâng cấp thư viện phụ thuộc lên phiên bản đã vá CVE (FixedVersion) và kiểm tra lại với Trivy/SBOM.</div></td><td>trivy</td><td><span class="panel-sub">A06:2021 Vulnerable and Outdated Components</span></td><td><button type="button" class="fp-btn" data-fp="8f58b384899ea0cc" title="Bấm để sao chép fingerprint">8f58b384899ea0cc</button></td></tr><tr data-sev="high" data-tools="trivy" data-suppressed="0"><td><b>7.5</b></td><td><span class="sev" style="background:#ea580c">High</span></td><td><span class="badge">vulnerable-dependency</span></td><td><code class="loc-code">requirements.txt</code></td><td><div><b>PyJWT 2.6.0: python-pyjwt: PyJWT: Authentication bypass due to forged JSON Web Tokens</b></div><div class="desc-sub">PyJWT is a JSON Web Token implementation in Python. Prior to 2.13.0, when the verifier is decoding JSON Web Tokens, while supporting both asymmetric and HMAC algorithms, the librar</div><div class="rem-note">💡 <b>Khắc phục:</b> Nâng cấp thư viện phụ thuộc lên phiên bản đã vá CVE (FixedVersion) và kiểm tra lại với Trivy/SBOM.</div></td><td>trivy</td><td><span class="panel-sub">A06:2021 Vulnerable and Outdated Components</span></td><td><button type="button" class="fp-btn" data-fp="b0b30035950102be" title="Bấm để sao chép fingerprint">b0b30035950102be</button></td></tr><tr data-sev="high" data-tools="trivy" data-suppressed="0"><td><b>7.5</b></td><td><span class="sev" style="background:#ea580c">High</span></td><td><span class="badge">vulnerable-dependency</span></td><td><code class="loc-code">requirements.txt</code></td><td><div><b>PyJWT 2.6.0: PyJWT: HS256/384/512 verify accepts empty HMAC key via oct JWK (PyJWK/PyJWKClient) enabling token forgery</b></div><div class="desc-sub">### Summary
+
+`HMACAlgorithm.from_jwk` accepts a symmetric (`kty=oct`) JWK whose `k` value is
+the empty string and returns a zero-length key without raising. When a token is
+then ve</div><div class="rem-note">💡 <b>Khắc phục:</b> Nâng cấp thư viện phụ thuộc lên phiên bản đã vá CVE (FixedVersion) và kiểm tra lại với Trivy/SBOM.</div></td><td>trivy</td><td><span class="panel-sub">A06:2021 Vulnerable and Outdated Components</span></td><td><button type="button" class="fp-btn" data-fp="e388fb5f9ad0cb57" title="Bấm để sao chép fingerprint">e388fb5f9ad0cb57</button></td></tr><tr data-sev="high" data-tools="trivy" data-suppressed="0"><td><b>7.5</b></td><td><span class="sev" style="background:#ea580c">High</span></td><td><span class="badge">vulnerable-dependency</span></td><td><code class="loc-code">requirements.txt</code></td><td><div><b>flask 2.2.2: flask: Possible disclosure of permanent session cookie due to missing Vary: Cookie header</b></div><div class="desc-sub">Flask is a lightweight WSGI web application framework. When all of the following conditions are met, a response containing data intended for one client may be cached and subsequent</div><div class="rem-note">💡 <b>Khắc phục:</b> Nâng cấp thư viện phụ thuộc lên phiên bản đã vá CVE (FixedVersion) và kiểm tra lại với Trivy/SBOM.</div></td><td>trivy</td><td><span class="panel-sub">A06:2021 Vulnerable and Outdated Components</span></td><td><button type="button" class="fp-btn" data-fp="04517c5214955791" title="Bấm để sao chép fingerprint">04517c5214955791</button></td></tr><tr data-sev="high" data-tools="trivy" data-suppressed="0"><td><b>7.5</b></td><td><span class="sev" style="background:#ea580c">High</span></td><td><span class="badge">container-misconfig</span></td><td><code class="loc-code">Dockerfile</code></td><td><div><b>Image user should not be &#x27;root&#x27;</b></div><div class="desc-sub">Specify at least 1 USER command in Dockerfile with non-root user as argument</div><div class="rem-note">💡 <b>Khắc phục:</b> Chạy container bằng user không có quyền root (USER appuser), dùng base image tối giản và thêm HEALTHCHECK.</div></td><td>trivy</td><td><span class="panel-sub">A05:2021 Security Misconfiguration</span></td><td><button type="button" class="fp-btn" data-fp="5e16a87e2022f3cc" title="Bấm để sao chép fingerprint">5e16a87e2022f3cc</button></td></tr><tr data-sev="high" data-tools="trivy" data-suppressed="0"><td><b>7.5</b></td><td><span class="sev" style="background:#ea580c">High</span></td><td><span class="badge">container-misconfig</span></td><td><code class="loc-code">Dockerfile:2</code></td><td><div><b>&#x27;apk add&#x27; is missing &#x27;--no-cache&#x27;</b></div><div class="desc-sub">&#x27;--no-cache&#x27; is missed: apk --update add bash nano g++</div><div class="rem-note">💡 <b>Khắc phục:</b> Chạy container bằng user không có quyền root (USER appuser), dùng base image tối giản và thêm HEALTHCHECK.</div></td><td>trivy</td><td><span class="panel-sub">A05:2021 Security Misconfiguration</span></td><td><button type="button" class="fp-btn" data-fp="ec542336059621b7" title="Bấm để sao chép fingerprint">ec542336059621b7</button></td></tr><tr data-sev="medium" data-tools="semgrep" data-suppressed="0"><td><b>5.0</b></td><td><span class="sev" style="background:#d97706">Medium</span></td><td><span class="badge">other</span></td><td><code class="loc-code">.github/workflows/docker-image.yml:16</code></td><td><div><b>GitHub Actions step uses a mutable tag or branch reference</b></div><div class="desc-sub">GitHub Actions step uses a mutable tag or branch reference. Tags and branch names can be silently repointed by the action owner, enabling supply-chain attacks — as seen in the triv</div><div class="rem-note">💡 <b>Khắc phục:</b> Xem chi tiết mô tả kỹ thuật của công cụ quét để đánh giá rủi ro và áp dụng bản vá phù hợp.</div></td><td>semgrep</td><td><span class="badge">CWE-1357</span> <span class="panel-sub">Chưa phân loại</span></td><td><button type="button" class="fp-btn" data-fp="e60bc781f215ede5" title="Bấm để sao chép fingerprint">e60bc781f215ede5</button></td></tr><tr data-sev="medium" data-tools="semgrep" data-suppressed="0"><td><b>5.0</b></td><td><span class="sev" style="background:#d97706">Medium</span></td><td><span class="badge">other</span></td><td><code class="loc-code">.github/workflows/docker-image.yml:19</code></td><td><div><b>GitHub Actions step uses a mutable tag or branch reference</b></div><div class="desc-sub">GitHub Actions step uses a mutable tag or branch reference. Tags and branch names can be silently repointed by the action owner, enabling supply-chain attacks — as seen in the triv</div><div class="rem-note">💡 <b>Khắc phục:</b> Xem chi tiết mô tả kỹ thuật của công cụ quét để đánh giá rủi ro và áp dụng bản vá phù hợp.</div></td><td>semgrep</td><td><span class="badge">CWE-1357</span> <span class="panel-sub">Chưa phân loại</span></td><td><button type="button" class="fp-btn" data-fp="d9b16c92ee922456" title="Bấm để sao chép fingerprint">d9b16c92ee922456</button></td></tr><tr data-sev="medium" data-tools="semgrep" data-suppressed="0"><td><b>5.0</b></td><td><span class="sev" style="background:#d97706">Medium</span></td><td><span class="badge">other</span></td><td><code class="loc-code">.github/workflows/docker-image.yml:22</code></td><td><div><b>GitHub Actions step uses a mutable tag or branch reference</b></div><div class="desc-sub">GitHub Actions step uses a mutable tag or branch reference. Tags and branch names can be silently repointed by the action owner, enabling supply-chain attacks — as seen in the triv</div><div class="rem-note">💡 <b>Khắc phục:</b> Xem chi tiết mô tả kỹ thuật của công cụ quét để đánh giá rủi ro và áp dụng bản vá phù hợp.</div></td><td>semgrep</td><td><span class="badge">CWE-1357</span> <span class="panel-sub">Chưa phân loại</span></td><td><button type="button" class="fp-btn" data-fp="749a56ec9eb4d6e3" title="Bấm để sao chép fingerprint">749a56ec9eb4d6e3</button></td></tr><tr data-sev="medium" data-tools="semgrep" data-suppressed="0"><td><b>5.0</b></td><td><span class="sev" style="background:#d97706">Medium</span></td><td><span class="badge">other</span></td><td><code class="loc-code">.github/workflows/docker-image.yml:28</code></td><td><div><b>GitHub Actions step uses a mutable tag or branch reference</b></div><div class="desc-sub">GitHub Actions step uses a mutable tag or branch reference. Tags and branch names can be silently repointed by the action owner, enabling supply-chain attacks — as seen in the triv</div><div class="rem-note">💡 <b>Khắc phục:</b> Xem chi tiết mô tả kỹ thuật của công cụ quét để đánh giá rủi ro và áp dụng bản vá phù hợp.</div></td><td>semgrep</td><td><span class="badge">CWE-1357</span> <span class="panel-sub">Chưa phân loại</span></td><td><button type="button" class="fp-btn" data-fp="8b50c4c4d97d1035" title="Bấm để sao chép fingerprint">8b50c4c4d97d1035</button></td></tr><tr data-sev="medium" data-tools="trivy" data-suppressed="0"><td><b>5.0</b></td><td><span class="sev" style="background:#d97706">Medium</span></td><td><span class="badge">vulnerable-dependency</span></td><td><code class="loc-code">requirements.txt</code></td><td><div><b>PyJWT 2.6.0: pyjwt: PyJWT: Denial of Service via outbound request amplification on unknown key identifiers</b></div><div class="desc-sub">PyJWT is a Python implementation of JSON Web Token standards. Prior to 2.14.0, PyJWT get_signing_key_from_jwt is affected because unknown kid misses force refreshes without a negat</div><div class="rem-note">💡 <b>Khắc phục:</b> Nâng cấp thư viện phụ thuộc lên phiên bản đã vá CVE (FixedVersion) và kiểm tra lại với Trivy/SBOM.</div></td><td>trivy</td><td><span class="panel-sub">A06:2021 Vulnerable and Outdated Components</span></td><td><button type="button" class="fp-btn" data-fp="faf0cd20911b7874" title="Bấm để sao chép fingerprint">faf0cd20911b7874</button></td></tr><tr data-sev="medium" data-tools="trivy" data-suppressed="0"><td><b>5.0</b></td><td><span class="sev" style="background:#d97706">Medium</span></td><td><span class="badge">vulnerable-dependency</span></td><td><code class="loc-code">requirements.txt</code></td><td><div><b>PyJWT 2.6.0: pyjwt: PyJWT: Denial of Service via deeply nested JSON token payload</b></div><div class="desc-sub">PyJWT is a Python implementation of JSON Web Token standards. From 2.0.0a1 until 2.15.0, PyJWT PyJWKClient.get_signing_key_from_jwt is affected because payload parser catches Value</div><div class="rem-note">💡 <b>Khắc phục:</b> Nâng cấp thư viện phụ thuộc lên phiên bản đã vá CVE (FixedVersion) và kiểm tra lại với Trivy/SBOM.</div></td><td>trivy</td><td><span class="panel-sub">A06:2021 Vulnerable and Outdated Components</span></td><td><button type="button" class="fp-btn" data-fp="2f4dd8f3eb9d0c90" title="Bấm để sao chép fingerprint">2f4dd8f3eb9d0c90</button></td></tr><tr data-sev="medium" data-tools="trivy" data-suppressed="0"><td><b>5.0</b></td><td><span class="sev" style="background:#d97706">Medium</span></td><td><span class="badge">vulnerable-dependency</span></td><td><code class="loc-code">requirements.txt</code></td><td><div><b>PyJWT 2.6.0: pyjwt: PyJWT: Token revocation bypass via non-canonical signature decoding</b></div><div class="desc-sub">PyJWT is a Python implementation of JSON Web Token standards. Prior to 2.14.0, PyJWT signature segment is affected because signature segment decoding accepts characters outside the</div><div class="rem-note">💡 <b>Khắc phục:</b> Nâng cấp thư viện phụ thuộc lên phiên bản đã vá CVE (FixedVersion) và kiểm tra lại với Trivy/SBOM.</div></td><td>trivy</td><td><span class="panel-sub">A06:2021 Vulnerable and Outdated Components</span></td><td><button type="button" class="fp-btn" data-fp="fe35c736c9a5ad94" title="Bấm để sao chép fingerprint">fe35c736c9a5ad94</button></td></tr><tr data-sev="medium" data-tools="trivy" data-suppressed="0"><td><b>5.0</b></td><td><span class="sev" style="background:#d97706">Medium</span></td><td><span class="badge">vulnerable-dependency</span></td><td><code class="loc-code">requirements.txt</code></td><td><div><b>PyJWT 2.6.0: pyjwt: pyjwt: Denial of Service via regular expression backtracking in is_pem_format</b></div><div class="desc-sub">PyJWT is a Python implementation of JSON Web Token standards. Prior to 2.14.0, PyJWT is_pem_format is affected because lazy PEM regular expression backtracks extensively. This occu</div><div class="rem-note">💡 <b>Khắc phục:</b> Nâng cấp thư viện phụ thuộc lên phiên bản đã vá CVE (FixedVersion) và kiểm tra lại với Trivy/SBOM.</div></td><td>trivy</td><td><span class="panel-sub">A06:2021 Vulnerable and Outdated Components</span></td><td><button type="button" class="fp-btn" data-fp="9c96999e8a610e30" title="Bấm để sao chép fingerprint">9c96999e8a610e30</button></td></tr><tr data-sev="medium" data-tools="trivy" data-suppressed="0"><td><b>5.0</b></td><td><span class="sev" style="background:#d97706">Medium</span></td><td><span class="badge">vulnerable-dependency</span></td><td><code class="loc-code">requirements.txt</code></td><td><div><b>PyJWT 2.6.0: pyjwt: PyJWT: Token verification bypass via mismatched OKP key components</b></div><div class="desc-sub">PyJWT is a Python implementation of JSON Web Token standards. From 2.1.0 until 2.15.0, PyJWT OKPAlgorithm.from_jwk in  jwt/algorithms.py is affected because private-JWK import path</div><div class="rem-note">💡 <b>Khắc phục:</b> Nâng cấp thư viện phụ thuộc lên phiên bản đã vá CVE (FixedVersion) và kiểm tra lại với Trivy/SBOM.</div></td><td>trivy</td><td><span class="panel-sub">A06:2021 Vulnerable and Outdated Components</span></td><td><button type="button" class="fp-btn" data-fp="75e229bcb2bd4e95" title="Bấm để sao chép fingerprint">75e229bcb2bd4e95</button></td></tr><tr data-sev="medium" data-tools="trivy" data-suppressed="0"><td><b>5.0</b></td><td><span class="sev" style="background:#d97706">Medium</span></td><td><span class="badge">vulnerable-dependency</span></td><td><code class="loc-code">requirements.txt</code></td><td><div><b>PyJWT 2.6.0: python-pyjwt: PyJWT: Server-Side Request Forgery (SSRF) via uncontrolled URL fetching in PyJWKClient</b></div><div class="desc-sub">PyJWT is a JSON Web Token implementation in Python. Prior to 2.13.0, PyJWKClient passes its uri argument directly to urllib.request.urlopen() which uses Python stdlib&#x27;s default Ope</div><div class="rem-note">💡 <b>Khắc phục:</b> Nâng cấp thư viện phụ thuộc lên phiên bản đã vá CVE (FixedVersion) và kiểm tra lại với Trivy/SBOM.</div></td><td>trivy</td><td><span class="panel-sub">A06:2021 Vulnerable and Outdated Components</span></td><td><button type="button" class="fp-btn" data-fp="706801c7c395f84b" title="Bấm để sao chép fingerprint">706801c7c395f84b</button></td></tr><tr data-sev="low" data-tools="trivy" data-suppressed="0"><td><b>2.0</b></td><td><span class="sev" style="background:#0284c7">Low</span></td><td><span class="badge">vulnerable-dependency</span></td><td><code class="loc-code">requirements.txt</code></td><td><div><b>PyJWT 2.6.0: python-pyjwt: PyJWT: Denial of Service via unverified JSON Web Token key IDs</b></div><div class="desc-sub">PyJWT is a JSON Web Token implementation in Python. Prior to 2.13.0, PyJWKClient.get_signing_key() forces a fresh HTTP request to the JWKS endpoint for every JWT with an unknown ki</div><div class="rem-note">💡 <b>Khắc phục:</b> Nâng cấp thư viện phụ thuộc lên phiên bản đã vá CVE (FixedVersion) và kiểm tra lại với Trivy/SBOM.</div></td><td>trivy</td><td><span class="panel-sub">A06:2021 Vulnerable and Outdated Components</span></td><td><button type="button" class="fp-btn" data-fp="33d230ef49dacfcd" title="Bấm để sao chép fingerprint">33d230ef49dacfcd</button></td></tr><tr data-sev="low" data-tools="trivy" data-suppressed="0"><td><b>2.0</b></td><td><span class="sev" style="background:#0284c7">Low</span></td><td><span class="badge">vulnerable-dependency</span></td><td><code class="loc-code">requirements.txt</code></td><td><div><b>flask 2.2.2: flask: Flask: Information disclosure via improper caching of session data</b></div><div class="desc-sub">Flask is a web server gateway interface (WSGI) web application framework. In versions 3.1.2 and below, when the session object is accessed, Flask should set the Vary: Cookie header</div><div class="rem-note">💡 <b>Khắc phục:</b> Nâng cấp thư viện phụ thuộc lên phiên bản đã vá CVE (FixedVersion) và kiểm tra lại với Trivy/SBOM.</div></td><td>trivy</td><td><span class="panel-sub">A06:2021 Vulnerable and Outdated Components</span></td><td><button type="button" class="fp-btn" data-fp="07d06a23a82fe5ac" title="Bấm để sao chép fingerprint">07d06a23a82fe5ac</button></td></tr><tr data-sev="low" data-tools="trivy" data-suppressed="0"><td><b>2.0</b></td><td><span class="sev" style="background:#0284c7">Low</span></td><td><span class="badge">container-misconfig</span></td><td><code class="loc-code">Dockerfile</code></td><td><div><b>No HEALTHCHECK defined</b></div><div class="desc-sub">Add HEALTHCHECK instruction in your Dockerfile</div><div class="rem-note">💡 <b>Khắc phục:</b> Chạy container bằng user không có quyền root (USER appuser), dùng base image tối giản và thêm HEALTHCHECK.</div></td><td>trivy</td><td><span class="panel-sub">A05:2021 Security Misconfiguration</span></td><td><button type="button" class="fp-btn" data-fp="2517f6ede792b31f" title="Bấm để sao chép fingerprint">2517f6ede792b31f</button></td></tr></tbody></table></div></section><section class="panel"><div class="panel-head"><h2>Lịch sử build gần đây</h2><span class="panel-sub">C / H / M / L: Critical / High / Medium / Low</span></div><div class="scroll"><table><thead><tr><th>Build</th><th>Thời gian (UTC)</th><th>Commit</th><th>C / H / M / L</th><th>Risk</th><th>Gate</th></tr></thead><tbody><tr><td><b>#4</b></td><td>2026-12-25 16:53</td><td><code>f9d5203</code></td><td>1 / 13 / 10 / 3</td><td><b>163.0</b></td><td><span class="badge err">FAILED</span></td></tr></tbody></table></div></section><footer class="footer">Sinh tự động bởi <b>security-aggregator</b> · DevSecOps CI/CD Pipeline</footer></div><script>
+(function() {
+  const root = document.documentElement;
+  const themeBtn = document.getElementById('themeToggle');
+  try {
+    const saved = localStorage.getItem('sec-dash-theme');
+    if (saved) root.setAttribute('data-theme', saved);
+  } catch (_) {}
+  if (themeBtn) {
+    themeBtn.addEventListener('click', function() {
+      const current = root.getAttribute('data-theme');
+      const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      const next = current ? (current === 'dark' ? 'light' : 'dark') : (prefersDark ? 'light' : 'dark');
+      root.setAttribute('data-theme', next);
+      try { localStorage.setItem('sec-dash-theme', next); } catch (_) {}
+    });
+  }
+
+  const search = document.getElementById('findingSearch');
+  const toolSelect = document.getElementById('toolFilter');
+  const showSup = document.getElementById('showSuppressed');
+  const chips = Array.from(document.querySelectorAll('.chip[data-sev]'));
+  const rows = Array.from(document.querySelectorAll('#findingsBody tr[data-sev]'));
+  const countEl = document.getElementById('visibleCount');
+  let activeSev = 'all';
+
+  function applyFilter() {
+    const q = (search ? search.value : '').trim().toLowerCase();
+    const tool = toolSelect ? toolSelect.value : 'all';
+    const includeSup = showSup ? showSup.checked : true;
+    let shown = 0;
+    rows.forEach(function(tr) {
+      const sev = tr.getAttribute('data-sev');
+      const tools = (tr.getAttribute('data-tools') || '').split(',');
+      const sup = tr.getAttribute('data-suppressed') === '1';
+      const text = tr.textContent.toLowerCase();
+      const ok = (activeSev === 'all' || sev === activeSev)
+        && (tool === 'all' || tools.includes(tool))
+        && (includeSup || !sup)
+        && (!q || text.includes(q));
+      tr.style.display = ok ? '' : 'none';
+      if (ok) shown += 1;
+    });
+    if (countEl) countEl.textContent = shown + ' / ' + rows.length + ' phát hiện';
+  }
+
+  chips.forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      chips.forEach(function(b) { b.classList.remove('active'); });
+      btn.classList.add('active');
+      activeSev = btn.getAttribute('data-sev');
+      applyFilter();
+    });
+  });
+  if (search) search.addEventListener('input', applyFilter);
+  if (toolSelect) toolSelect.addEventListener('change', applyFilter);
+  if (showSup) showSup.addEventListener('change', applyFilter);
+
+  document.querySelectorAll('.fp-btn').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      const fp = btn.getAttribute('data-fp');
+      if (navigator.clipboard && fp) {
+        navigator.clipboard.writeText(fp).then(function() {
+          const orig = btn.textContent;
+          btn.textContent = 'Đã chép';
+          setTimeout(function() { btn.textContent = orig; }, 1200);
+        });
+      }
+    });
+  });
+  applyFilter();
+})();
+</script></body></html>
