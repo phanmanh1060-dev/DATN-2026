@@ -19,5 +19,26 @@
       "semgrep": 6,
       "trivy": 19
     }
+  },
+  {
+    "build": "8",
+    "time": "2026-12-25 17:14",
+    "commit": "f9d5203",
+    "branch": "main",
+    "counts": {
+      "info": 0,
+      "low": 0,
+      "medium": 2,
+      "high": 0,
+      "critical": 0
+    },
+    "total": 2,
+    "risk": 10.0,
+    "gate": true,
+    "timings": {
+      "gitleaks": 3,
+      "semgrep": 8,
+      "trivy": 12
+    }
   }
 ]
